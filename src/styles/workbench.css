@@ -1,0 +1,47 @@
+:root {
+  --mat: #19232b;
+  --mat-line: #c9d8e1;
+  --mat-print: #7b8f9c;
+  --accent: #f0cd62;
+  --ink: #eef4f7;
+  --ink-soft: #b4c3cd;
+  --unit: 40px;
+
+  color-scheme: dark;
+  font-family: "Sofia Sans Variable", system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--ink);
+  background: var(--mat);
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  text-wrap: pretty;
+}

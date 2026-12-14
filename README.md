@@ -1,40 +1,13 @@
-# Welcome to Remix!
+# yishaizehavi.com
 
-- 📖 [Remix docs](https://remix.run/docs)
-
-## Development
-
-Run the dev server:
-
-```shellscript
-npm run dev
-```
-
-## Deployment
-
-First, build your app for production:
+Personal website, built with [Astro](https://astro.build).
 
 ```sh
-npm run build
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # type-check and build to dist/
 ```
 
-Then run the app in production mode:
-
-```sh
-npm start
-```
-
-Now you'll need to pick a host to deploy it to.
-
-### DIY
-
-If you're familiar with deploying Node applications, the built-in Remix app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-- `build/server`
-- `build/client`
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever css framework you prefer. See the [Vite docs on css](https://vitejs.dev/guide/features.html#css) for more information.
+- Name, intro and links: `src/site.ts`
+- Projects: one markdown file each in `src/content/projects`
+- `src/game` runs [sea-trader](https://github.com/zyishai/sea-trader) in the browser, from the published `ctrader` package
