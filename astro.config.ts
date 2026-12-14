@@ -1,11 +1,18 @@
 import { satteri } from "@astrojs/markdown-satteri";
 import { defineConfig } from "astro/config";
 import { externalLinks } from "./src/external-links";
+import { nodeShims } from "./src/game/node-shims";
 
 export default defineConfig({
   site: "https://www.yishaizehavi.com",
   devToolbar: { enabled: false },
   markdown: {
     processor: satteri({ hastPlugins: [externalLinks] }),
+  },
+  vite: {
+    plugins: [nodeShims()],
+    optimizeDeps: {
+      rolldownOptions: { plugins: [nodeShims()] },
+    },
   },
 });

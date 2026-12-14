@@ -1,0 +1,113 @@
+---
+/** Sea Trader, running in the page. Dispatch `game:start` on the element to load it; it dispatches `game:end` when the player leaves. */
+const KEYS = [
+  { key: "escape", label: "Esc" },
+  { key: "up", label: "↑", name: "Up" },
+  { key: "down", label: "↓", name: "Down" },
+  { key: "left", label: "←", name: "Left" },
+  { key: "right", label: "→", name: "Right" },
+  { key: "enter", label: "Enter" },
+];
+---
+
+<sea-trader-game>
+  <p class="status" role="status"></p>
+  <div class="screen"></div>
+  <div class="keys">
+    {
+      KEYS.map(({ key, label, name }) => (
+        <button type="button" data-key={key} aria-label={name}>
+          {label}
+        </button>
+      ))
+    }
+  </div>
+</sea-trader-game>
+
+<script>
+  import type { Key, RunningGame } from "../game/run";
+
+  class SeaTraderGame extends HTMLElement {
+    #game?: RunningGame;
+
+    connectedCallback() {
+      this.addEventListener("game:start", () => this.#start());
+      this.addEventListener("game:stop", () => this.#game?.stop());
+      this.querySelectorAll<HTMLButtonElement>("[data-key]").forEach((button) =>
+        button.addEventListener("click", () => this.#game?.press(button.dataset.key as Key)),
+      );
+    }
+
+    async #start() {
+      const status = this.querySelector<HTMLElement>(".status")!;
+      status.textContent = "Loading the game…";
+      try {
+        await import("../game/shims/process");
+        const { runGame } = await import("../game/run");
+        this.#game = await runGame(this.querySelector<HTMLElement>(".screen")!, () => {
+          this.#game = undefined;
+          this.dispatchEvent(new CustomEvent("game:end", { bubbles: true }));
+        });
+        status.textContent = "";
+      } catch (error) {
+        console.error(error);
+        status.textContent = "The game didn't load. Reload the page, or run npx ctrader in your terminal.";
+      }
+    }
+  }
+
+  customElements.define("sea-trader-game", SeaTraderGame);
+</script>
+
+<style>
+  sea-trader-game {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    height: 100%;
+    background: #1c272c;
+    color: #e7ecef;
+  }
+
+  .screen {
+    flex: 1;
+    min-height: 0;
+    margin: 12px;
+    overflow: hidden;
+  }
+
+  .status {
+    position: absolute;
+    inset: 16px auto auto 16px;
+    margin: 0;
+  }
+
+  .keys {
+    display: none;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    padding: 0 12px 12px;
+  }
+
+  .keys button {
+    min-height: 44px;
+    border: 1px solid #52666f;
+    border-radius: 6px;
+    background: #2b3a41;
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+  }
+
+  @media (max-width: 700px) {
+    .screen {
+      margin: 8px 4px;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .keys {
+      display: grid;
+    }
+  }
+</style>
