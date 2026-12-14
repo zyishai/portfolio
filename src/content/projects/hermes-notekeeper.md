@@ -3,6 +3,7 @@ order: 1
 title: "hermes-notekeeper: shared memory for Hermes Agent"
 summary: One memory for all your AI bots, in notes you own.
 description: hermes-notekeeper is a free, open-source plugin for Hermes Agent that gives all your AI bots one shared memory, stored as markdown notes in git.
+category: DeveloperApplication
 version: "0.5.0"
 updated: December 2026
 repository: https://github.com/zyishai/hermes-notekeeper

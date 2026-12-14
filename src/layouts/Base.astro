@@ -6,9 +6,10 @@ interface Props {
   title?: string;
   description?: string;
   themeColor: string;
+  structuredData?: object;
 }
 
-const { title, description = site.description, themeColor } = Astro.props;
+const { title, description = site.description, themeColor, structuredData } = Astro.props;
 const pageTitle = title ? `${title} | ${site.name}` : site.title;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 
@@ -40,6 +41,15 @@ const ICON_VERSION = 2;
     <link rel="apple-touch-icon" href={`/apple-touch-icon.png?v=${ICON_VERSION}`} />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    {
+      structuredData && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify({ "@context": "https://schema.org", ...structuredData }).replaceAll("<", "\\u003c")}
+        />
+      )
+    }
   </head>
   <body>
     <slot />

@@ -3,6 +3,7 @@ order: 2
 title: "Sea Trader: a trading game inspired by Taipan!"
 summary: A trading game for the terminal, set in 19th century East Asia.
 description: Play Sea Trader free in your browser or terminal. An open-source trading game inspired by the classic Taipan!, set in 19th century East Asia.
+category: GameApplication
 version: "3.2.0"
 updated: October 2026
 repository: https://github.com/zyishai/sea-trader

@@ -4,6 +4,7 @@ import ExternalLink from "../../components/ExternalLink.astro";
 import Game from "../../components/Game.astro";
 import Workbench from "../../layouts/Workbench.astro";
 import { getProjects } from "../../projects";
+import { projectData } from "../../structured-data";
 
 export const getStaticPaths = async () =>
   (await getProjects()).map((project) => ({ params: { id: project.id }, props: { project } }));
@@ -13,7 +14,7 @@ const { id, data } = project;
 const { Content } = await render(project);
 ---
 
-<Workbench title={data.title} description={data.description}>
+<Workbench title={data.title} description={data.description} structuredData={projectData(project)}>
   <article>
     <h1>{id}</h1>
     <p class="summary">{data.summary}</p>
