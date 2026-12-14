@@ -11,6 +11,9 @@ interface Props {
 const { title, description = site.intro, themeColor } = Astro.props;
 const pageTitle = title ? `${title} | ${site.name}` : site.name;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+
+// Safari keeps icons by address, so raise this when the icons change.
+const ICON_VERSION = 2;
 ---
 
 <!doctype html>
@@ -32,9 +35,9 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image:alt" content={`${site.name}. ${site.intro}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href={`/favicon.ico?v=${ICON_VERSION}`} sizes="32x32" />
+    <link rel="icon" href={`/favicon.svg?v=${ICON_VERSION}`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`/apple-touch-icon.png?v=${ICON_VERSION}`} />
     <link rel="manifest" href="/site.webmanifest" />
   </head>
   <body>
