@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>YZ</title>
+  <clipPath id="edges">
+    <path d="M0 16.5h64v33H0z"/>
+  </clipPath>
+  <rect width="64" height="64" rx="14" fill="#f0cd62"/>
+  <g transform="translate(4.91 3.62) scale(.86)">
+    <path clip-path="url(#edges)" fill="none" stroke="#19232b" stroke-width="6" stroke-miterlimit="10" d="M4 11.6 20 31.5V60M20 31.5l11-12h22l-18.5 27H55"/>
+  </g>
+</svg>
