@@ -1,0 +1,21 @@
+---
+import Workbench from "../layouts/Workbench.astro";
+---
+
+<Workbench title="Page not found" description="This page doesn't exist.">
+  <h1>Page not found</h1>
+  <p>This address doesn't lead anywhere. See the <a href="/">projects</a> or open the <a href="/terminal/">terminal</a>.</p>
+</Workbench>
+
+<style>
+  h1 {
+    margin-top: calc(var(--unit) * 2);
+    font-size: 40px;
+    font-weight: 650;
+    line-height: 1.1;
+  }
+
+  p {
+    margin-top: 16px;
+  }
+</style>

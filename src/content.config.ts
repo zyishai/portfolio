@@ -7,7 +7,10 @@ const projects = defineCollection({
   schema: ({ image }) =>
     z.object({
       order: z.number(),
+      title: z.string(),
       summary: z.string(),
+      description: z.string(),
+      category: z.enum(["DeveloperApplication", "GameApplication"]),
       version: z.string(),
       updated: z.string(),
       repository: z.url(),

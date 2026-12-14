@@ -28,7 +28,11 @@ const COMMANDS = [
 const SHORTCUTS = ["about", "projects", "play", "bench", "contact", "help"];
 ---
 
-<Base themeColor="#263238">
+<Base
+  title="Terminal"
+  description="Yishai Zehavi's projects as a terminal. Type a command or click one to read about each project, or play the trading game Sea Trader."
+  themeColor="#263238"
+>
   <main class="window">
     <div class="bar">
       <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -77,7 +81,7 @@ const SHORTCUTS = ["about", "projects", "play", "bench", "contact", "help"];
     </ul>
   </template>
   <template data-output="projects"><ProjectList /></template>
-  <template data-output="about"><p>{site.name}</p><p>{site.intro}</p></template>
+  <template data-output="about"><p>{site.name}</p><p>{site.intro}</p><p>{site.about}</p></template>
   <template data-output="bench"><Bench /></template>
   <template data-output="contact">
     {site.links.map(({ label, url }) => <p><ExternalLink href={url}>{label}</ExternalLink></p>)}

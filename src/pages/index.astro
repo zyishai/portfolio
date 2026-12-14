@@ -3,11 +3,15 @@ import { Image } from "astro:assets";
 import { Content as Bench, frontmatter as bench } from "../content/bench.md";
 import Workbench from "../layouts/Workbench.astro";
 import { getProjects } from "../projects";
+import { site } from "../site";
+import { profileData } from "../structured-data";
 
 const projects = await getProjects();
 ---
 
-<Workbench>
+<Workbench structuredData={profileData}>
+  <p class="about">{site.about}</p>
+
   <section aria-labelledby="maintained">
     <h2 id="maintained">Maintained</h2>
     <ul>
@@ -115,6 +119,11 @@ const projects = await getProjects();
     margin-top: 8px;
     font-size: 16px;
     color: var(--ink-soft);
+  }
+
+  .about {
+    max-width: 34em;
+    margin-top: var(--unit);
   }
 
   .bench {
