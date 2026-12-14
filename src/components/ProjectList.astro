@@ -1,0 +1,45 @@
+---
+import { getProjects } from "../projects";
+import CommandButton from "./CommandButton.astro";
+
+const projects = await getProjects();
+---
+
+<ul>
+  {
+    projects.map(({ id, data }) => (
+      <li>
+        <CommandButton run={`open ${id}`}>{id}</CommandButton>
+        <span>{data.summary}</span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    gap: 4px;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 19ch minmax(0, 1fr);
+  }
+
+  span {
+    color: var(--soft);
+  }
+
+  @media (max-width: 700px) {
+    ul {
+      gap: 14px;
+    }
+
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

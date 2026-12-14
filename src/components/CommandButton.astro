@@ -1,0 +1,28 @@
+---
+interface Props {
+  run: string;
+}
+
+const { run } = Astro.props;
+---
+
+<button type="button" data-run={run}><slot>{run}</slot></button>
+
+<style>
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--prompt);
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    color: var(--text);
+  }
+</style>

@@ -1,0 +1,454 @@
+---
+import "@fontsource-variable/fira-code";
+import { render } from "astro:content";
+import CommandButton from "../components/CommandButton.astro";
+import ExternalLink from "../components/ExternalLink.astro";
+import Game from "../components/Game.astro";
+import ProjectList from "../components/ProjectList.astro";
+import { Content as Bench } from "../content/bench.md";
+import Base from "../layouts/Base.astro";
+import { getProjects } from "../projects";
+import { site } from "../site";
+import "../styles/terminal.css";
+
+const projects = await Promise.all(
+  (await getProjects()).map(async (project) => ({ ...project, Content: (await render(project)).Content })),
+);
+
+const COMMANDS = [
+  { name: "about", description: "Who this is" },
+  { name: "projects", description: "List the projects" },
+  { name: "open", example: `open ${projects[0].id}`, description: "Read about one project" },
+  { name: "play", description: "Play sea-trader right here" },
+  { name: "bench", description: "See what's being worked on" },
+  { name: "contact", description: "Find the contact links" },
+  { name: "clear", description: "Clear the screen" },
+  { name: "exit", description: "Go to the main site" },
+];
+const SHORTCUTS = ["about", "projects", "play", "bench", "contact", "help"];
+---
+
+<Base themeColor="#263238">
+  <main class="window">
+    <div class="bar">
+      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <h1>yishai zehavi</h1>
+      <a id="main-site" href="/">Main site</a>
+      <button type="button" id="quit" hidden>Quit game</button>
+    </div>
+
+    <div class="scroll">
+      <div id="log" role="log">
+        <div class="entry">
+          <p>{site.intro}</p>
+          <p class="soft">Type a command, or click one.</p>
+        </div>
+        <div class="entry">
+          <p class="line"><b aria-hidden="true">~ $</b> projects</p>
+          <ProjectList />
+        </div>
+      </div>
+
+      <form id="prompt" autocomplete="off">
+        <label for="command"><span aria-hidden="true">~ $</span><span class="sr-only">Command</span></label>
+        <input id="command" name="command" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+      </form>
+    </div>
+
+    <nav class="shortcuts" aria-label="Commands">
+      {SHORTCUTS.map((name) => <CommandButton run={name} />)}
+    </nav>
+
+    <div class="game" hidden>
+      <Game />
+    </div>
+  </main>
+
+  <template data-output="help">
+    <ul class="help">
+      {
+        COMMANDS.map(({ name, example = name, description }) => (
+          <li>
+            <CommandButton run={example} />
+            <span>{description}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </template>
+  <template data-output="projects"><ProjectList /></template>
+  <template data-output="about"><p>{site.name}</p><p>{site.intro}</p></template>
+  <template data-output="bench"><Bench /></template>
+  <template data-output="contact">
+    {site.links.map(({ label, url }) => <p><ExternalLink href={url}>{label}</ExternalLink></p>)}
+  </template>
+  <template data-output="open"><p>Which one?</p><ProjectList /></template>
+  <template data-output="game-over"><p>Back on land. <CommandButton run="play">Play again</CommandButton></p></template>
+  <template data-output="unknown">
+    <p>There's no command called "<span data-typed></span>". Try <CommandButton run="help" />.</p>
+  </template>
+  {
+    projects.map(({ id, data, Content }) => (
+      <template data-output={`open ${id}`}>
+        <article>
+          <h2>{id}</h2>
+          <p class="soft">
+            Version {data.version}, {data.updated}. <ExternalLink href={data.repository}>View the code on GitHub</ExternalLink>
+          </p>
+          {data.playable && <p><CommandButton run="play">Play it here</CommandButton></p>}
+          <Content />
+        </article>
+      </template>
+    ))
+  }
+</Base>
+
+<script>
+  const ALIASES: Record<string, string> = { ls: "projects", cat: "open", cd: "open", whoami: "about", quit: "exit", "?": "help" };
+
+  const element = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+  const log = element("#log");
+  const scroll = element(".scroll");
+  const form = element<HTMLFormElement>("#prompt");
+  const input = element<HTMLInputElement>("#command");
+  const gameFrame = element(".game");
+  const game = element("sea-trader-game");
+  const mainSite = element<HTMLAnchorElement>("#main-site");
+  const quit = element<HTMLButtonElement>("#quit");
+  const shortcuts = element(".shortcuts");
+
+  const outputs = new Map(
+    [...document.querySelectorAll<HTMLTemplateElement>("template[data-output]")].map((template) => [
+      template.dataset.output!,
+      template,
+    ]),
+  );
+  const INTERNAL_OUTPUTS = ["game-over", "unknown"];
+  const completions = [...outputs.keys(), "play", "clear", "exit"].filter((name) => !INTERNAL_OUTPUTS.includes(name));
+
+  const history: string[] = [];
+  let historyIndex = 0;
+
+  const normalize = (typed: string) => {
+    const [first = "", ...rest] = typed.trim().toLowerCase().split(/\s+/);
+    const command = [ALIASES[first] ?? first, ...rest].join(" ");
+    const isProjectName = outputs.has(`open ${command}`);
+    return isProjectName ? `open ${command}` : command === "play sea-trader" ? "play" : command;
+  };
+
+  const print = (output: string, typed?: string) => {
+    const entry = document.createElement("div");
+    entry.className = "entry";
+    if (typed !== undefined) {
+      const line = document.createElement("p");
+      line.className = "line";
+      const prompt = document.createElement("b");
+      prompt.ariaHidden = "true";
+      prompt.textContent = "~ $";
+      line.append(prompt, ` ${typed}`);
+      entry.append(line);
+    }
+    const content = outputs.get(output)?.content.cloneNode(true) as DocumentFragment | undefined;
+    if (content) {
+      content.querySelectorAll("[data-typed]").forEach((slot) => (slot.textContent = typed ?? ""));
+      entry.append(content);
+    }
+    log.append(entry);
+
+    const fits = entry.offsetHeight + form.offsetHeight < scroll.clientHeight;
+    scroll.scrollTop = fits ? scroll.scrollHeight : entry.offsetTop - 16;
+  };
+
+  const showGame = (visible: boolean) => {
+    gameFrame.hidden = !visible;
+    quit.hidden = !visible;
+    mainSite.hidden = visible;
+    scroll.hidden = visible;
+    shortcuts.hidden = visible;
+  };
+
+  const run = (typed: string) => {
+    const command = normalize(typed);
+    if (!command) return;
+    history.push(typed);
+    historyIndex = history.length;
+
+    if (command === "clear") {
+      log.replaceChildren();
+    } else if (command === "exit") {
+      mainSite.click();
+    } else if (command === "play") {
+      print("play", typed);
+      showGame(true);
+      game.dispatchEvent(new Event("game:start"));
+    } else {
+      print(outputs.has(command) && !INTERNAL_OUTPUTS.includes(command) ? command : "unknown", typed);
+    }
+  };
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    run(input.value);
+    input.value = "";
+  });
+
+  document.addEventListener("click", ({ target }) => {
+    const button = (target as Element).closest<HTMLElement>("[data-run]");
+    if (button) run(button.dataset.run!);
+  });
+
+  scroll.addEventListener("click", ({ target }) => {
+    const isSelecting = !getSelection()?.isCollapsed;
+    if (!isSelecting && !(target as Element).closest("a, button, input")) input.focus({ preventScroll: true });
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      event.preventDefault();
+      const step = event.key === "ArrowUp" ? -1 : 1;
+      historyIndex = Math.min(Math.max(historyIndex + step, 0), history.length);
+      input.value = history[historyIndex] ?? "";
+    } else if (event.key === "Tab" && !event.shiftKey && input.value) {
+      const match = completions.find((name) => name.startsWith(input.value) && name !== input.value);
+      if (!match) return;
+      event.preventDefault();
+      input.value = match;
+    }
+  });
+
+  quit.addEventListener("click", () => {
+    game.dispatchEvent(new Event("game:stop"));
+  });
+
+  game.addEventListener("game:end", () => {
+    showGame(false);
+    print("game-over");
+    input.focus({ preventScroll: true });
+  });
+
+  if (matchMedia("(pointer: fine)").matches) input.focus({ preventScroll: true });
+</script>
+
+<style>
+  .window {
+    display: flex;
+    flex-direction: column;
+    width: min(1000px, 100vw - 64px);
+    height: min(760px, 100dvh - 64px);
+    margin: max(32px, (100dvh - 760px) / 2) auto 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--window);
+    box-shadow: 0 24px 60px rgb(0 0 0 / 45%);
+  }
+
+  .bar {
+    display: grid;
+    flex: none;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 44px;
+    padding: 0 16px;
+    background: var(--bar);
+  }
+
+  .lights {
+    display: flex;
+    gap: 8px;
+  }
+
+  .lights i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+
+  .lights i:nth-child(2) {
+    background: #febc2e;
+  }
+
+  .lights i:nth-child(3) {
+    background: #28c840;
+  }
+
+  h1 {
+    font-size: 15px;
+    font-weight: 450;
+  }
+
+  #main-site {
+    justify-self: end;
+    color: var(--soft);
+    font-size: 14px;
+    text-underline-offset: 5px;
+  }
+
+  #main-site:hover {
+    color: var(--text);
+  }
+
+  #quit {
+    justify-self: end;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid #5c7079;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .scroll {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    padding: 24px 28px;
+    overflow-y: auto;
+  }
+
+  .soft {
+    color: var(--soft);
+  }
+
+  #log :global(.entry) {
+    margin-bottom: 26px;
+  }
+
+  #log :global(.line) {
+    margin-bottom: 6px;
+  }
+
+  #log :global(.line b),
+  label {
+    font-weight: 450;
+    color: var(--prompt);
+  }
+
+  #log :global(a) {
+    color: var(--prompt);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+
+  #log :global(a:hover) {
+    color: var(--text);
+  }
+
+  .help {
+    display: grid;
+    gap: 4px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .help li {
+    display: grid;
+    grid-template-columns: 26ch minmax(0, 1fr);
+  }
+
+  .help span {
+    color: var(--soft);
+  }
+
+  article {
+    max-width: 72ch;
+  }
+
+  article h2 {
+    font-size: 22px;
+    font-weight: 500;
+  }
+
+  article :global(h2:not(:first-child)) {
+    margin: 26px 0 4px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  article :global(p + p),
+  article :global(p + ul),
+  article :global(ul + p) {
+    margin-top: 13px;
+  }
+
+  article :global(ul) {
+    padding-left: 2ch;
+    list-style: "- ";
+  }
+
+  article :global(strong) {
+    font-weight: 600;
+  }
+
+  article :global(pre) {
+    margin-top: 8px;
+    background: none !important;
+  }
+
+  #prompt {
+    display: flex;
+    gap: 1ch;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    caret-color: var(--prompt);
+    caret-shape: block;
+  }
+
+  .shortcuts {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    padding: 12px 28px;
+    border-top: 1px solid #3b4b53;
+  }
+
+  .game {
+    flex: 1;
+    min-height: 0;
+  }
+
+  @media (max-width: 700px) {
+    .window {
+      width: 100%;
+      height: 100dvh;
+      margin: 0;
+      border-radius: 0;
+    }
+
+    .scroll {
+      padding: 20px 16px;
+    }
+
+    .shortcuts {
+      justify-content: space-between;
+      gap: 4px 8px;
+      padding: 6px 16px;
+      font-size: 15px;
+    }
+
+    .shortcuts :global(button) {
+      min-height: 44px;
+    }
+
+    .help {
+      gap: 14px;
+    }
+
+    .help li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
