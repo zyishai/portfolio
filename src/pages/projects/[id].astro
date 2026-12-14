@@ -1,0 +1,149 @@
+---
+import { render } from "astro:content";
+import ExternalLink from "../../components/ExternalLink.astro";
+import Game from "../../components/Game.astro";
+import Workbench from "../../layouts/Workbench.astro";
+import { getProjects } from "../../projects";
+
+export const getStaticPaths = async () =>
+  (await getProjects()).map((project) => ({ params: { id: project.id }, props: { project } }));
+
+const { project } = Astro.props;
+const { id, data } = project;
+const { Content } = await render(project);
+---
+
+<Workbench title={id} description={data.summary}>
+  <article>
+    <h1>{id}</h1>
+    <p class="summary">{data.summary}</p>
+    <p class="facts">
+      Version {data.version}, {data.updated}.{" "}
+      <ExternalLink href={data.repository}>View the code on GitHub</ExternalLink>
+    </p>
+    {
+      data.playable && (
+        <div class="play">
+          <button type="button" id="play">
+            Play it here
+          </button>
+          <div class="game" hidden>
+            <Game />
+          </div>
+        </div>
+      )
+    }
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Workbench>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("#play");
+  const frame = document.querySelector<HTMLElement>(".game");
+  const game = frame?.querySelector("sea-trader-game");
+
+  const showGame = (visible: boolean) => {
+    frame!.hidden = !visible;
+    button!.hidden = visible;
+  };
+
+  button?.addEventListener("click", () => {
+    showGame(true);
+    frame!.scrollIntoView({ block: "center" });
+    game!.dispatchEvent(new Event("game:start"));
+  });
+
+  game?.addEventListener("game:end", () => {
+    showGame(false);
+    button!.focus();
+  });
+</script>
+
+<style>
+  h1 {
+    margin-top: calc(var(--unit) * 2);
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .summary {
+    max-width: 24em;
+    margin-top: 12px;
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .facts {
+    margin-top: 16px;
+    color: var(--ink-soft);
+  }
+
+  .play {
+    margin-top: 32px;
+  }
+
+  #play {
+    min-height: 48px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #1d2a12;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  #play:hover {
+    background: #f7dc86;
+  }
+
+  .game {
+    max-width: calc(var(--unit) * 22);
+    height: min(680px, 88vh);
+    overflow: hidden;
+    border-radius: 4px;
+    box-shadow: 0 10px 24px rgb(4 14 23 / 45%);
+  }
+
+  .prose {
+    max-width: 34em;
+    margin-top: calc(var(--unit) * 1.5);
+  }
+
+  .prose :global(h2) {
+    margin: 40px 0 12px;
+    font-size: 24px;
+    font-weight: 650;
+  }
+
+  .prose :global(p + p),
+  .prose :global(ul + p) {
+    margin-top: 16px;
+  }
+
+  .prose :global(ul) {
+    margin: 12px 0 0;
+    padding-left: 20px;
+  }
+
+  .prose :global(li + li) {
+    margin-top: 8px;
+  }
+
+  .prose :global(li::marker) {
+    color: var(--accent);
+  }
+
+  .prose :global(pre) {
+    margin: 12px 0 0;
+    padding: 14px 18px;
+    overflow-x: auto;
+    border-radius: 4px;
+    font-size: 16px;
+  }
+</style>

@@ -1,0 +1,77 @@
+---
+/** The printed surface of a cutting mat: a ruled grid, angle guides and numbered rulers on two edges. */
+const UNIT = 40;
+const marks = (count: number) => Array.from({ length: count }, (_, index) => index + 1);
+const columns = marks(80);
+const rows = marks(160);
+---
+
+<div class="mat" aria-hidden="true">
+  <svg class="grid" width="100%" height="100%">
+    <defs>
+      <pattern id="minor" width={UNIT / 5} height={UNIT / 5} patternUnits="userSpaceOnUse">
+        <path d={`M${UNIT / 5} 0H0V${UNIT / 5}`} fill="none"></path>
+      </pattern>
+      <pattern id="major" width={UNIT} height={UNIT} patternUnits="userSpaceOnUse">
+        <path d={`M${UNIT} 0H0V${UNIT}`} fill="none"></path>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#minor)"></rect>
+    <rect width="100%" height="100%" fill="url(#major)"></rect>
+    <g class="guides">
+      <path d="M0 1200L1200 0M0 1200L693 0M0 1200L2078 0"></path>
+    </g>
+  </svg>
+  <svg class="ruler top" width="100%" height="20">
+    {columns.map((mark) => <text x={mark * UNIT} y="14" text-anchor="middle">{mark}</text>)}
+  </svg>
+  <svg class="ruler side" width="20" height="100%">
+    {rows.map((mark) => <text x="10" y={mark * UNIT + 4} text-anchor="middle">{mark}</text>)}
+  </svg>
+</div>
+
+<style>
+  .mat {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+
+  svg {
+    position: absolute;
+    display: block;
+  }
+
+  #minor path {
+    stroke: var(--mat-line);
+    stroke-opacity: 0.05;
+  }
+
+  #major path {
+    stroke: var(--mat-line);
+    stroke-opacity: 0.1;
+  }
+
+  .guides {
+    fill: none;
+    stroke: var(--mat-line);
+    stroke-opacity: 0.06;
+  }
+
+  .ruler {
+    fill: var(--mat-print);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .top {
+    background: var(--mat);
+    border-bottom: 1px solid color-mix(in srgb, var(--mat-print) 35%, transparent);
+  }
+
+  .side {
+    background: var(--mat);
+    border-right: 1px solid color-mix(in srgb, var(--mat-print) 35%, transparent);
+  }
+</style>
