@@ -10,7 +10,7 @@ const projects = defineCollection({
       title: z.string(),
       summary: z.string(),
       description: z.string(),
-      category: z.enum(["DeveloperApplication", "GameApplication"]),
+      category: z.enum(["DeveloperApplication", "GameApplication", "UtilitiesApplication"]),
       version: z.string(),
       updated: z.string(),
       repository: z.url(),
