@@ -13,6 +13,7 @@ imageFit: contain
 ---
 
 hermes-notekeeper is a free, open-source plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent) that turns a folder of markdown notes kept in git, such as an Obsidian vault, into memory your bots share.
+Version 0.5.0 was reviewed and accepted into the [Hermes Agent community plugin catalog](https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog/hermes-notekeeper.yaml).
 
 ## Why it exists
 
