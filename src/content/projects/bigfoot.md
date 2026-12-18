@@ -4,7 +4,7 @@ title: "Bigfoot: find out which app is eating your Mac's memory"
 summary: A Mac app that tells you when one app takes too much memory.
 description: Bigfoot is a free, open-source Mac menu bar app that shows which apps use the most memory and notifies you when one takes too much.
 category: UtilitiesApplication
-version: "1.1"
+version: "1.2"
 updated: December 2026
 repository: https://github.com/zyishai/bigfoot
 image: ../../assets/bigfoot.png
